@@ -30,7 +30,7 @@ The bag and checkout are a preview and cannot take money. The plan is Apple Pay 
 
 ## Publishing
 
-Every push to `main` runs `.github/workflows/site.yml`, which publishes to https://alexilten.github.io/PACIFICPEPPER/. GitHub Pages has no server, so that build saves the buoy report every half hour and reads the bitcoin price straight from Coinbase. Real payments will need a host that can run the handlers in `server/`.
+Every push to `main` runs `.github/workflows/site.yml`, which publishes to https://alexilten.github.io/PACIFICPEPPER/. GitHub Pages has no server, so there the page reads the buoy straight from IOOS (`src/state/host.ts`), with a copy saved at each publish as a fallback, and the bitcoin price from Coinbase. Real payments will need a host that can run the handlers in `server/`.
 
 ### The buoy
 

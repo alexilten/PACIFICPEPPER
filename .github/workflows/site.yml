@@ -1,9 +1,9 @@
-# Builds the site and puts it on GitHub Pages. The half-hourly run refreshes the buoy reading,
-# because NOAA does not let a web page read its feed directly.
+# Builds the site and puts it on GitHub Pages. The page reads the buoy
+# itself; the hourly run only renews the saved copy it falls back on, and GitHub may skip or delay it.
 name: Site
 on:
   push: { branches: [main] }
-  schedule: [{ cron: '12,42 * * * *' }]
+  schedule: [{ cron: '27 * * * *' }]
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: site, cancel-in-progress: true }

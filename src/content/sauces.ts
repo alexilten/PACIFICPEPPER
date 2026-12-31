@@ -90,7 +90,7 @@ export const sauces: Sauce[] = [
       ],
     },
     flavorProfile: ['Bright', 'vegetal', 'acidic', 'subtly briny'], pairings: ['Fish tacos', 'oysters', 'ceviche'], heat: 3,
-    bottleAsset: '/bottles/el-cap.webp', botanicalAsset: 'el-cap', ambientEvents: ['surfer', 'school'],
+    bottleAsset: '/bottles/el-cap.webp', botanicalAsset: 'el-cap', ambientEvents: ['surfer', 'surfers', 'school'],
   },
   {
     ...common,
@@ -153,7 +153,7 @@ export const sauces: Sauce[] = [
       ],
     },
     flavorProfile: ['Jammy', 'tart', 'complex', 'intensely hot'], pairings: ['Steak', 'pork', 'aged cheese', 'vanilla ice cream'], heat: 5,
-    bottleAsset: '/bottles/los-olivos.webp', botanicalAsset: 'los-olivos', ambientEvents: ['tractor', 'train'],
+    bottleAsset: '/bottles/los-olivos.webp', botanicalAsset: 'los-olivos', ambientEvents: ['tractor', 'train', 'motorcyclists'],
   },
   {
     ...common,

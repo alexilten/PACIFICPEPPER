@@ -79,12 +79,7 @@ export const sprites: Record<string, Sprite> = {
   quail(c) {
     both(c, 'M-10-5q1-7 8-8 1-6 6-6 4 .5 4 4.500l2.500 1.500-2.500.7q-.5 6-4 9-7 3.500-14-1.700z', '#8E9A9B'); fill(c, 'M3.500-19q0-4 4-5.500 1 3-2.500 5.700zM-10-5q4-5 9-5.500 0 5-5 6.500z'); line(c, 'M-1-3v3M2.500-3v3', 1.2); fill(c, 'M5-18q2.500.5 2.500 3.500l-2 .5z');
   },
-  surfer(c, t) {
-    const b = Math.sin(t * 1.4); c.save(); c.translate(0, b);
-    fill(c, 'M-27 1q9-3 12-13 3-8 12-8-6 3-5 8 1 7 10 9 10 2 24 0-8 6-26 6-16 0-27-2z', '#8DAAA9'); line(c, 'M-24 0q9-3 12-12 2-6 7-7M-14 0q5-3 6-8M-4 1q-4-3-4-7', 1.3, PAPER);
-    c.save(); c.translate(6, -2); c.rotate(-0.13); both(c, 'M-13 0q13 4 26-1.500-2 4-12 4.500-10 0-14-3z', T.clay, 1.2);
-    fill(c, 'M-4 0l1.500-6 3-4-1-6-7-1.500.5-2 9 .5 9-3 .7 1.900-7.700 3.600.5 6 1.500 4.500 2.500 5.500-2.500.3-3-5-2-1.500-2 2-.5 4.700z'); c.beginPath(); c.arc(2.8, -22.5, 2.5, 0, 7); c.fillStyle = INK; c.fill(); c.restore(); c.restore();
-  },
+  surfer(c, t) { rider(c, t, T.clay); },
   cyclist(c, t) {
     line(c, 'M-9-6L-3-14H6L0-6.500zM0-6.500L-4-16M9-6L5.500-17h4', 1.5); c.lineWidth = 1.7; c.strokeStyle = INK;
     for (const x of [-9, 9]) { c.beginPath(); c.arc(x, -6, 5.6, 0, 7); c.fillStyle = PAPER; c.globalAlpha *= 0.55; c.fill(); c.globalAlpha /= 0.55; c.stroke(); for (let i = 0; i < 3; i++) { const a = t * 3 + i * 1.05; c.lineWidth = 0.7; c.beginPath(); c.moveTo(x - Math.cos(a) * 5, -6 - Math.sin(a) * 5); c.lineTo(x + Math.cos(a) * 5, -6 + Math.sin(a) * 5); c.stroke(); } c.lineWidth = 1.7; }
@@ -203,3 +198,75 @@ export function school(c: C, t: number, col = '#6E9090', n = 14) {
   for (let i = 0; i < n; i++) { const a = i * 2.4, r = 5 + i * 1.9, x = Math.cos(a) * r * 1.5 + Math.sin(t * 0.8 + i) * 3, y = Math.sin(a) * r * 0.62 + Math.cos(t * 0.7 + i * 0.6) * 2, k = Math.sin(t * 6 + i) * 0.8; fill2(c, col, [[x + 5, y], [x + 1, y - 1.9], [x - 4, y - 0.2], [x - 7, y - 2 + k], [x - 7, y + 2 + k], [x - 4, y + 0.2], [x + 1, y + 1.9]]); }
 }
 const fill2 = (c: C, col: string, p: number[][]) => { c.fillStyle = col; c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
+
+/** Up and riding, on the board colour given. */
+export function rider(c: C, t: number, board: string) {
+  const b = Math.sin(t * 1.4); c.save(); c.translate(0, b);
+  fill(c, 'M-27 1q9-3 12-13 3-8 12-8-6 3-5 8 1 7 10 9 10 2 24 0-8 6-26 6-16 0-27-2z', '#8DAAA9'); line(c, 'M-24 0q9-3 12-12 2-6 7-7M-14 0q5-3 6-8M-4 1q-4-3-4-7', 1.3, PAPER);
+  c.save(); c.translate(6, -2); c.rotate(-0.13); both(c, 'M-13 0q13 4 26-1.500-2 4-12 4.500-10 0-14-3z', board, 1.2);
+  fill(c, 'M-4 0l1.500-6 3-4-1-6-7-1.500.5-2 9 .5 9-3 .7 1.900-7.700 3.600.5 6 1.500 4.500 2.500 5.500-2.500.3-3-5-2-1.500-2 2-.5 4.700z'); c.beginPath(); c.arc(2.8, -22.5, 2.5, 0, 7); c.fillStyle = INK; c.fill(); c.restore(); c.restore();
+}
+/** Waiting between sets, legs over the side. */
+export function sitter(c: C, t: number, board: string) {
+  c.save(); c.translate(0, Math.sin(t * 1.1) * 1.4); c.rotate(-0.1 + Math.sin(t * 0.9) * 0.04);
+  both(c, 'M-13-1.500q14 3 25-3.500 1.500 3-7 5.500-11 2-18-2z', board, 1.2); fill(c, 'M-4-2q-.5-7 1.500-10.500l4 .5q1.500 4 .5 7l5 1.500-.5 2.500z'); line(c, 'M1-10l4 4.500', 1.8); c.fillStyle = INK; c.beginPath(); c.arc(-0.2, -15.2, 2.7, 0, 7); c.fill(); c.restore();
+  const s = Math.sin(t * 1.2) * 1.5; line(c, `M${-15 + s} 3q4-2.500 8 0t8 0 8 0`, 1.3, PAPER);
+}
+/** Paddling back out. */
+export function paddler(c: C, t: number, board: string) {
+  const k = t * 2.6; c.save(); c.translate(0, Math.sin(t * 1.3)); both(c, 'M-17-1q17 3 33-2.500-3 4.500-16 5-12 0-17-2.500z', board, 1.2);
+  fill(c, 'M-15-2.500l11-2.500 9-2.500 2.500 2.500-3 2.500q-9 1.500-19 1z'); c.fillStyle = INK; c.beginPath(); c.arc(8.6, -8, 2.6, 0, 7); c.fill();
+  c.strokeStyle = INK; c.lineWidth = 1.8; c.beginPath(); c.moveTo(5, -5.5); c.lineTo(8 + Math.cos(k) * 5, -3 + Math.sin(k) * 4.5); c.stroke(); c.restore();
+  line(c, 'M-24 3q4-2.500 8 0t8 0 8 0 8 0', 1.3, PAPER);
+}
+/** A motor yacht with nowhere to be. */
+export function yacht(c: C, t: number) {
+  c.save(); c.translate(0, Math.sin(t * 1.1) * 0.6); c.rotate(-0.025 + Math.sin(t * 0.9) * 0.012);
+  line(c, 'M-9-25l-3-8M-15-31h7', 1.3); both(c, 'M-15-19h20l4 5H-17z', PAPER, 1.2); line(c, 'M-15-24.500H1M-13-24.500l1 5M-1-24.500l3 5', 1.4); both(c, 'M-25-8l2-7.500H10L20-8z', PAPER, 1.2); fill(c, 'M-19-13.500H9l4 3.500h-33z', '#5E7678');
+  both(c, 'M-34-8H25l13-2.500Q32-1 23 3.500H-29Q-33-1-34-8z', PAPER); fill(c, 'M-32.500-1.500q29 2 60 0Q25 2 22.500 3.500H-29.500q-2-2-3-5z', '#3F5A66'); fill(c, 'M-34-12.500l-5-1.500v4l5 1z', T.clay); line(c, 'M-33.500-8v-5M24-8.500v-4M18-12h13', 1); c.restore();
+  const s = Math.sin(t * 1.3) * 1.5; line(c, `M${-54 + s} 4q4-2.500 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0M${-62 - s} 7.500q4-2.500 8 0t8 0 8 0 8 0`, 1.3, PAPER);
+}
+/** A racing sloop, spinnaker out. */
+export function sloop(c: C, t: number) {
+  const b = Math.sin(t * 0.7) * 1.4; c.save(); c.rotate(0.05 + Math.sin(t * 0.8) * 0.035); line(c, 'M-2-56V-4', 1.5); both(c, 'M-3.500-54Q-7-24-23-8.500H-3.500z', PAPER); line(c, 'M-7-34h3.500M-11-24h7M-16-15H-4', 0.9, T.seaLine);
+  both(c, `M-.5-52Q${25 + b}-44 ${27 + b}-24 26-14 19-10 14-16 5-13 9-32-.5-52z`, T.ochre); fill(c, `M3-46.500Q${21 + b}-40 ${26.4 + b}-26q-8-5-18.500-2Q7.500-38 3-46.500z`, '#C97F6C'); line(c, `M-.5-52Q${25 + b}-44 ${27 + b}-24 26-14 19-10 14-16 5-13 9-32-.5-52z`, 1.4);
+  fill(c, 'M-25-6H24l5-1.500Q22 2 15 3.500H-17Q-23 0-25-6z', '#3F5A66'); line(c, 'M-22-3.500h45', 1, PAPER); for (const x of [-17, -12]) { c.fillStyle = INK; c.beginPath(); c.arc(x, -10.5, 1.9, 0, 7); c.fill(); fill(c, `M${x - 2}-9h4v4h-4z`); } c.restore();
+  const s = Math.sin(t * 1.2) * 1.5; line(c, `M${-30 + s} 5.500q4-2.500 8 0t8 0 8 0 8 0 8 0 8 0M${-22 - s} 9q4-2.500 8 0t8 0 8 0`, 1.3, PAPER);
+}
+/** Leaned back on a cruiser. */
+export function motorcyclist(c: C, t: number, tank: string) {
+  for (const [x, r] of [[-11, 6], [13, 6]]) { c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.arc(x, -r, r, 0, 7); c.fill(); c.stroke(); c.lineWidth = 0.8; for (let i = 0; i < 3; i++) { const a = t * 7 + i * 1.05; c.beginPath(); c.moveTo(x - Math.cos(a) * 5, -r - Math.sin(a) * 5); c.lineTo(x + Math.cos(a) * 5, -r + Math.sin(a) * 5); c.stroke(); } }
+  c.save(); c.translate(0, Math.sin(t * 15) * 0.25); line(c, 'M13-6L7-18l-4-2.500', 1.8); fill(c, 'M-5-4h10l2-7H-7z'); line(c, 'M4-4.500H-17', 1.8, '#8E9A9B'); fill(c, 'M-19-12.500q8-3 15-.5l1 3H-9q-4-2-10-1z'); both(c, 'M-4-12.500q3-4.500 11-3l1.500 3-4.500 2.500h-7z', tank, 1.2); c.fillStyle = T.ochre; c.beginPath(); c.arc(10.5, -16, 2, 0, 7); c.fill(); c.strokeStyle = INK; c.lineWidth = 1; c.stroke();
+  line(c, 'M-7-13L2-11.500 5-5', 3); fill(c, 'M-10.500-12q-1-9 2.500-13l5 .5 1.500 3 5.500 2-.5 2-7-.5q-1 3-1 6z'); c.fillStyle = tank; c.strokeStyle = INK; c.lineWidth = 1.3; c.beginPath(); c.arc(-4, -28.5, 3.7, 0, 7); c.fill(); c.stroke(); fill(c, 'M-4.500-30.500l5 .3v3.200l-4-.4z');
+  line(c, `M-9-23q-5 ${1 + Math.sin(t * 9)}-8 ${-1 + Math.sin(t * 11)}`, 1.7, tank); c.restore();
+  for (let i = 0; i < 2; i++) { const u = (t * 1.1 + i / 2) % 1, g = c.globalAlpha; c.globalAlpha = g * (1 - u) * 0.7; c.fillStyle = '#B9AE9C'; c.beginPath(); c.arc(-20 - u * 13, -4 - u * 4, 1.4 + u * 2.6, 0, 7); c.fill(); c.globalAlpha = g; }
+}
+/** Three swings at one flag. The last one drops. */
+export function golf(c: C, p: number, t: number) {
+  const n = Math.min(2, Math.floor(p * 3)), u = p * 3 - n, land = [13, 38, 27][n], won = n === 2 && u > 0.78, ease = (a: number, b: number) => { const k = Math.min(1, Math.max(0, (u - a) / (b - a))); return k * k * (3 - 2 * k); };
+  fill(c, 'M-42 1Q-40-7-18-7q14-5 38-3 24 0 24 9 0 8-26 7-16 4-34 1-26 1-26-6z', '#A9B78F'); fill(c, 'M10-1q4-6 18-5.500 13 .5 12 5.500-3 4.500-16 4-13 .5-14-4z', '#C3CDA8'); fill(c, 'M-9 3q3-4 10-3 5 1 2 4-7 2.500-12-1z', '#EBDDB9');
+  c.fillStyle = INK; c.beginPath(); c.ellipse(27, 0, 2.1, 0.9, 0, 0, 7); c.fill(); line(c, 'M27 0v-27', 1.3); const f = Math.sin(t * 2.4) * 1.3; both(c, `M27-27q6 ${f} 12 3-6 ${1 - f * 0.4}-12 4z`, T.clay, 1.1);
+  const back = ease(0.18, 0.36), through = ease(0.38, 0.45), ang = won ? 2.7 : 0.55 + back * 2.4 - through * 5.1, hx = -23, hy = -13.5;
+  c.save(); c.translate(0, won ? -Math.abs(Math.sin(t * 7)) * 2.5 : 0); fill(c, 'M-28.500 0l1-9 .5-3h5l1 4 1.500 8h-2.500l-2.500-7.500L-26 0z'); both(c, 'M-28-11q-.5-7 1.500-10h5q1.500 5 .5 10z', T.ochre, 1.1);
+  c.fillStyle = INK; c.beginPath(); c.arc(-23.4, -24.2, 2.7, 0, 7); c.fill(); fill(c, 'M-26.500-25q0-3.500 3.300-3.500 2.500 0 3 2.500l3 .8-.2 1z', PAPER); line(c, 'M-26.500-25q0-3.500 3.300-3.500 2.500 0 3 2.500l3 .8', 1);
+  if (won) line(c, 'M-26-19l-5-8M-22-19l5-8M-17-27l8-9', 1.7);
+  else { const gx = hx + Math.sin(ang) * 6.5, gy = hy - 4 + Math.cos(ang) * 6.5, ex = gx + Math.sin(ang) * 12, ey = gy + Math.cos(ang) * 12; c.strokeStyle = INK; c.lineWidth = 1.9; c.beginPath(); c.moveTo(-26, -19.5); c.lineTo(gx, gy); c.lineTo(-22, -19.5); c.stroke(); c.lineWidth = 1.1; c.beginPath(); c.moveTo(gx, gy); c.lineTo(ex, ey); c.lineTo(ex + Math.cos(ang) * 2.6, ey - Math.sin(ang) * 2.6); c.stroke(); }
+  c.restore();
+  const k = Math.min(1, Math.max(0, (u - 0.42) / 0.3)), roll = ease(0.72, 0.8), bx = -13.5 + (land - 5 + 13.5) * k + roll * 5, by = -1 - Math.sin(k * Math.PI) * 34; if (!won) { c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 0.9; c.beginPath(); c.arc(bx, by, 1.6, 0, 7); c.fill(); c.stroke(); }
+}
+
+const puff = (c: C, x: number, y: number, r: number, a: number, col = PAPER) => { const g = c.globalAlpha; c.globalAlpha = g * a; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.globalAlpha = g; };
+/** Two rockets on their pads, breathing out. `up` runs 0..1 as the nearer one leaves. */
+export function pads(c: C, t: number, up: number) {
+  const booster = () => { both(c, 'M-2.400 0v-38q-.8-1.200-.8-3.500 0-5 3.200-8 3.200 3 3.200 8 0 2.300-.8 3.500V0z', PAPER, 1.2); fill(c, 'M-2.400-26.500h4.800v3.500h-4.800z'); fill(c, 'M-2.400-7L-4.200 0h1.800zM2.400-7L4.200 0H2.400zM-2 0h4l.8 1.800h-5.600z'); line(c, 'M.9-21V-8', 1, T.sky); };
+  const tower = (x: number) => { line(c, `M${x} 1v-37M${x + 4} 1v-37M${x} 0l4-6-4-6 4-6-4-6 4-6-4-6`, 0.9, '#6B5340'); line(c, `M${x + 4}-34h4M${x + 4}-20h4`, 1.2, '#6B5340'); };
+  for (const [x, y, k] of [[17, -7, 0.82], [-9, 0, 1]]) {
+    const go = x < 0 ? up : 0, lift = go * go * 130; c.save(); c.translate(x, y); c.scale(k, k); fill(c, 'M-17 2.500l3-2.500H9l3 2.500z', '#A79C8A'); tower(-11.5);
+    if (go > 0) for (let i = 0; i < 9; i++) { const u = Math.min(1, go * 2.2) * (0.5 + (i % 3) * 0.25); puff(c, (i - 4) * 5.5 * u, 1 - (i % 2) * 3 * u, 2 + u * 5, (1 - go) * 0.95, i % 2 ? '#D3CBBC' : PAPER); }
+    c.save(); c.translate(go * go * -9, -lift - 1); c.rotate(go * go * -0.1); const g = c.globalAlpha; c.globalAlpha = g * Math.min(1, (1 - go) * 5);
+    if (go > 0) { const f = 13 + Math.sin(t * 23) * 2.5; both(c, `M-2.300 1.500Q-3 ${f * 0.6} 0 ${f} 3 ${f * 0.6} 2.300 1.500z`, T.ochre, 1); fill(c, `M-1 1.500Q-1 ${f * 0.35} 0 ${f * 0.6} 1 ${f * 0.35} 1 1.500z`, PAPER); }
+    booster(); c.globalAlpha = g; c.restore();
+    if (!go) for (let i = 0; i < 4; i++) { const u = (t * 0.32 + i / 4 + k) % 1; puff(c, 3 + u * 11, -24 - u * 5 + (i % 2) * 13, 1 + u * 3.2, (1 - u) * 0.9, '#CFC7B8'); }
+    c.restore();
+  }
+}

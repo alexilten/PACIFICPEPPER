@@ -1,6 +1,6 @@
 import { toWorld, type Terrain } from './geo';
 import { rng } from './rng';
-import { condor, dolphin, fluke, pelican, school, shield, sprites, type C } from './sprites';
+import { condor, dolphin, fluke, golf, motorcyclist, paddler, pads, pelican, rider, school, shield, sitter, sloop, sprites, yacht, type C } from './sprites';
 import { sauces } from '../content/sauces';
 import { paper as PAPER, ranges as R, tone as T } from './palette';
 import roads from './roads.json';
@@ -15,7 +15,7 @@ export interface View {
 type Pt = [number, number];
 interface Item { x: number; z: number; draw: (c: C, t: number) => void; scale: number; minor?: boolean; ph: number }
 /** `weight` sets how often: 2 and up is everyday, near 1 occasional, under 0.5 a rare find. */
-interface Moment { id: string; dur: number; weight: number; draw: (c: C, v: View, p: number, t: number, a: number) => void }
+interface Moment { id: string; dur: number; weight: number; draw: (c: C, v: View, p: number, t: number, a: number, luck: number) => void }
 
 export class Life {
   private items: Item[] = [];
@@ -24,10 +24,12 @@ export class Life {
   private ridges: [Path2D, string][] = [];
   private roads: { path: Path2D; main: boolean }[] = [];
   private signs: { n: string; at: Pt; us: boolean }[] = [];
-  private active: { m: Moment; t0: number }[] = [];
+  private active: { m: Moment; t0: number; luck: number }[] = [];
   private nextAt = 4; private last = ''; private focus: string | null = null; private focusAt = 0;
   private moments: Moment[];
   private ranch: Pt[] = [];
+  /** The 154 across the Santa Ynez Valley, west to east. */
+  private pass: Pt[] = [];
 
   constructor(private land: Terrain) {
     this.hills(); this.route(); this.cast(); this.sea(); this.items.sort((a, b) => a.z - b.z);
@@ -87,7 +89,7 @@ export class Life {
     for (const [id, line] of Object.entries(roads as unknown as Record<string, Pt[]>)) {
       const q = line.map(([lon, lat]) => { let [x, z] = toWorld(lat, lon); for (let i = 0; i < 14 && coast(x, z) < 0.95; i++) { const gx = coast(x + 0.4, z) - coast(x - 0.4, z), gz = coast(x, z + 0.4) - coast(x, z - 0.4), m = Math.hypot(gx, gz) || 1; x += (gx / m) * 0.16; z += (gz / m) * 0.16; } return [x, z] as Pt; });
       const p = new Path2D(); p.moveTo(...q[0]); for (let i = 1; i < q.length - 1; i++) p.quadraticCurveTo(...q[i], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); p.lineTo(...q[q.length - 1]);
-      this.roads.push({ path: p, main: id === '101' }); if (id === 'jalama') this.ranch = q.slice().reverse();
+      this.roads.push({ path: p, main: id === '101' }); if (id === 'jalama') this.ranch = q.slice().reverse(); if (id === '154') { const [e] = toWorld(34.5, -119.88); this.pass = q.filter(([x]) => x < e); }
     }
     this.roads.sort((a, b) => +a.main - +b.main);
     const near = (id: string, lat: number, lon: number) => { const l = (roads as unknown as Record<string, Pt[]>)[id], [a, b] = l.reduce((m, q) => (Math.hypot(q[0] - lon, q[1] - lat) < Math.hypot(m[0] - lon, m[1] - lat) ? q : m)); return toWorld(b, a) as Pt; };
@@ -98,7 +100,7 @@ export class Life {
     const put = (name: string, lat: number, lon: number, scale = 1, flip = false, minor = false) => { const [x, z] = toWorld(lat, lon), d = sprites[name], ph = (x * 7.3) % 6; this.items.push({ x, z, scale, minor, ph, draw: (c, t) => { if (flip) c.scale(-1, 1); d(c, t); } }); };
     put('lighthouse', 34.4486, -120.462, 1.05);
     put('cow', 34.60, -120.475, 1.05); put('cow', 34.572, -120.262, 0.85, true); put('barn', 34.725, -120.335, 1);
-    put('vines', 34.70, -120.005, 0.9); put('vines', 34.655, -120.27, 0.7); put('oak', 34.565, -120.06, 1); put('oak', 34.548, -120.125, 0.72, true); put('oak', 34.62, -119.98, 0.7);
+    put('vines', 34.70, -120.005, 0.9); put('vines', 34.655, -120.27, 0.7); put('oak', 34.543, -120.072, 0.95); put('oak', 34.548, -120.142, 0.72, true); put('oak', 34.62, -119.98, 0.7);
     put('oak', 34.87, -120.42, 1); put('oak', 34.855, -120.36, 0.75, true); put('cow', 34.90, -120.18, 0.9);
     put('mission', 34.440, -119.715, 1); put('palm', 34.424, -119.785, 0.88); put('palm', 34.424, -119.648, 1, true);
     put('orange', 34.418, -119.335, 0.9); put('orange', 34.405, -119.30, 0.72); put('orange', 34.445, -119.13, 0.85); put('orange', 34.46, -119.095, 0.7);
@@ -132,7 +134,7 @@ export class Life {
 
   private build(): Moment[] {
     const w = (lat: number, lon: number) => toWorld(lat, lon) as Pt, harbour = [w(34.13, -119.66), w(34.21, -119.60), w(34.31, -119.64), w(34.375, -119.685)];
-    const crossing = [w(34.33, -119.42), w(34.22, -119.42), w(34.10, -119.45), w(34.035, -119.50)], wharf = [w(34.392, -119.575), w(34.35, -119.60), w(34.29, -119.52), w(34.21, -119.40)], rail = [w(34.728, -120.225), w(34.716, -120.19), w(34.694, -120.158), w(34.672, -120.128)], ends = (p: number) => Math.min(1, p * 9, (1 - p) * 9);
+    const crossing = [w(34.33, -119.42), w(34.22, -119.42), w(34.10, -119.45), w(34.035, -119.50)], wharf = [w(34.392, -119.575), w(34.35, -119.60), w(34.29, -119.52), w(34.21, -119.40)], rail = [w(34.728, -120.225), w(34.716, -120.19), w(34.694, -120.158), w(34.672, -120.128)], breaks = [-120.03, -119.90, -119.475], cruise = [w(34.215, -119.33), w(34.185, -119.45), w(34.205, -119.59), w(34.285, -119.66)], race = [w(34.265, -120.31), w(34.215, -120.24), w(34.225, -120.13), w(34.265, -120.03)], ends = (p: number) => Math.min(1, p * 9, (1 - p) * 9);
     return [
       { id: 'pelicans', dur: 34, weight: 3, draw: (c, v, p, t, a) => { for (let i = 0; i < 4; i++) { const x = -64 + p * 122 - i * 3.6; this.stamp(c, v, x, this.shore(x, -0.4) + 5.2 + (i % 2) * 1.5 + Math.sin(t * 0.5 + i) * 0.5, 1.35 - i * 0.09, a, (q) => pelican(q, t - i * 0.35)); } } },
       { id: 'dolphins', dur: 11, weight: 2, draw: (c, v, p, _t, a) => { for (let i = 0; i < 3; i++) { const q = p * 4 - i * 0.27, n = Math.floor(q); if (q < 0 || n > 3) continue; this.stamp(c, v, -30 + n * 5.4 + i * 1.1, 13.5 + i * 1.4, 0.9 - i * 0.08, a, (k) => dolphin(k, q - n)); } } },
@@ -148,10 +150,22 @@ export class Life {
       { id: 'swell', dur: 14, weight: 0.5, draw: (c, v, p, _t, a) => { const [x, y] = v.project(...w(34.246, -119.842)); c.save(); c.strokeStyle = PAPER; for (let i = 0; i < 4; i++) { const u = p * 2.2 - i * 0.3; if (u <= 0 || u >= 1) continue; c.globalAlpha = a * (1 - u); c.lineWidth = 2.4 * v.s * (1 - u * 0.5); c.beginPath(); c.ellipse(x, y, (5 + u * 17) / v.kmPx * 0.8, (2.2 + u * 8) / v.kmPx * 0.8, 0, 0, 7); c.stroke(); } c.restore(); } },
       { id: 'golden', dur: 26, weight: 0.4, draw: (c, v, p, _t, a) => { const [x, y] = v.project(...w(34.452, -119.20)), r = 1 / v.kmPx, u = Math.sin(p * Math.PI); c.save(); for (let i = 0; i < 5; i++) { const q = 1 - i * 0.17; c.globalAlpha = a * 0.12 * u; c.fillStyle = '#F2B84A'; c.beginPath(); c.ellipse(x, y, 19 * r * q, 6.2 * r * q, -0.06, 0, 7); c.fill(); c.fillStyle = '#E58C7E'; c.beginPath(); c.ellipse(x + 11 * r, y - 7.4 * r, 14 * r * q, 3.6 * r * q, 0.04, 0, 7); c.fill(); } c.restore(); } },
       { id: 'cyclist', dur: 40, weight: 1.2, draw: (c, v, p, t, a) => { const x = toWorld(34, -120.33)[0] + p * 17; this.stamp(c, v, x, this.shore(x, 0.7), 0.76, a, (k) => sprites.cyclist(k, t)); } },
+      // a set comes through one of the point breaks: two up, one waiting, one paddling back
+      { id: 'surfers', dur: 24, weight: 1.8, draw: (c, v, p, t, a, luck) => {
+        const x = toWorld(34, breaks[Math.floor(luck * breaks.length)])[0], y = this.shore(x, -0.35) + 2.6, ride = (at: number, out: number, size: number, k: number, col: string) => this.stamp(c, v, at, this.shore(at + 1.6, -0.35) + out, size, a, (q) => rider(q, t + k, col));
+        ride(x - 2.6 + p * 4.2, 2.8, 0.66, 0, T.ochre); ride(x + 3.6 + p * 4, 3.8, 0.72, 1.7, T.clay);
+        this.stamp(c, v, x - 3.4, y + 4.6, 0.72, a, (k) => sitter(k, t, PAPER)); this.stamp(c, v, x + 1.6 - p * 2.6, y + 6.2, 0.72, a, (k) => paddler(k, t, '#A6BFC0'), true); } },
+      { id: 'yacht', dur: 58, weight: 1.3, draw: (c, v, p, t, a) => { const q = this.along(cruise, p); this.stamp(c, v, q[0], q[1], 0.74, a * ends(p), (k) => yacht(k, t), true); } },
+      { id: 'sloop', dur: 60, weight: 1.3, draw: (c, v, p, t, a) => { const q = this.along(race, p); this.stamp(c, v, q[0], q[1], 0.8, a * ends(p), (k) => sloop(k, t)); } },
+      { id: 'motorcyclists', dur: 26, weight: 1.6, draw: (c, v, p, t, a, luck) => {
+        const west = luck < 0.4; [T.clay, '#5E7678'].forEach((col, i) => { const u = p * 1.12 - i * 0.12; if (u <= 0 || u >= 1) return; const q = this.along(this.pass, west ? 1 - u : u); this.stamp(c, v, q[0], q[1] + 0.2, 0.66, a * ends(u), (k) => motorcyclist(k, t + i * 0.7, col), west); }); } },
+      // Vandenberg: mostly just standing there, and one time in three, not
+      { id: 'rockets', dur: 30, weight: 1.5, draw: (c, v, p, t, a, luck) => this.stamp(c, v, ...w(34.618, -120.553), 0.78, a, (k) => pads(k, t, luck < 0.34 ? Math.min(1, Math.max(0, (p - 0.5) / 0.4)) : 0)) },
+      { id: 'golf', dur: 27, weight: 1.6, draw: (c, v, p, t, a) => this.stamp(c, v, ...w(34.362, -119.235), 0.86, a, (k) => golf(k, p, t)) },
     ];
   }
 
-  start(id: string, t: number) { const m = this.moments.find((q) => q.id === id); if (m && !this.active.some((q) => q.m.id === id)) { this.active.push({ m, t0: t }); this.last = id; } }
+  start(id: string, t: number) { const m = this.moments.find((q) => q.id === id); if (m && !this.active.some((q) => q.m.id === id)) { this.active.push({ m, t0: t, luck: Math.random() }); this.last = id; } }
   setFocus(id: string | null, t: number) { if (id !== this.focus) { this.focus = id; this.focusAt = t; } }
 
   /** The printed sheet itself: ranges, ridgelines, highways, water marks. Drawn in kilometres. */
@@ -185,9 +199,9 @@ export class Life {
     const wt = t % 19, [wx, wz] = toWorld(34.19, -119.99); if (wt < 9) this.stamp(c, v, wx, wz, 0.95, alpha, (k) => fluke(k, wt / 9, t));
 
     if (this.focus && t > this.focusAt + 1.2 && t < this.focusAt + 1.4) { const near = sauces.find((s) => s.id === this.focus)?.ambientEvents ?? []; if (near.length) this.start(near[Math.floor(Math.random() * near.length)], t); this.focusAt -= 9; }
-    if (t > this.nextAt && this.active.length < 2) { const pool = this.moments.filter((m) => m.id !== this.last && !this.active.some((k) => k.m === m)); let k = Math.random() * pool.reduce((a, m) => a + m.weight, 0); const m = pool.find((n) => (k -= n.weight) <= 0) ?? pool[0]; this.start(m.id, t); this.nextAt = t + 11 + Math.random() * 14; }
+    if (t > this.nextAt && this.active.length < 3) { const pool = this.moments.filter((m) => m.id !== this.last && !this.active.some((k) => k.m === m)); let k = Math.random() * pool.reduce((a, m) => a + m.weight, 0); const m = pool.find((n) => (k -= n.weight) <= 0) ?? pool[0]; this.start(m.id, t); this.nextAt = t + 8 + Math.random() * 11; }
     this.active = this.active.filter((k) => t - k.t0 < k.m.dur);
-    for (const k of this.active) { const e = Math.min(1, (t - k.t0) / 1.2, (k.m.dur - (t - k.t0)) / 1.2); k.m.draw(c, v, (t - k.t0) / k.m.dur, t, alpha * e); }
+    for (const k of this.active) { const e = Math.min(1, (t - k.t0) / 1.2, (k.m.dur - (t - k.t0)) / 1.2); k.m.draw(c, v, (t - k.t0) / k.m.dur, t, alpha * e, k.luck); }
     c.globalAlpha = 1;
   }
 }

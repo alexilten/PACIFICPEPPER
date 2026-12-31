@@ -37,7 +37,7 @@ export function FieldNotes({ s }: { s: Sauce }) {
           {f.specialInteraction === 'vineJourney' && i === f.narrative.length - 2 && <button className="trace" onClick={() => set({ journey: true })}>{site.journey.action}</button>}
         </Fragment>
       ))}
-      <p className="sources">{f.references.map((r, i) => <span key={r.url}>{i ? ' · ' : 'Sources: '}<a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></span>)}</p>
+      <p className="sources">{f.references.map((r, i) => <span key={r.url}>{i ? ' · ' : 'Sources: '}<a href={r.url} target="_blank" rel="noreferrer">{r.title}</a></span>)}<span className="map-by">{site.credit.by}<a href={site.credit.url} target="_blank" rel="noreferrer">{site.credit.osm}</a></span></p>
     </div>
   );
 }

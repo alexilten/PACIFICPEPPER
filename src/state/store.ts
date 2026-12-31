@@ -18,14 +18,11 @@ interface State {
   dismissNarrative: () => void;
 }
 
-const KEY = 'coastal-works.visited';
-const params = new URLSearchParams(location.search);
-const visited = (() => {
-  try { return !params.has('intro') && !!localStorage.getItem(KEY); } catch { return false; }
-})();
+/** Every load opens on the introduction. `?map` goes straight to the map, for working on it. */
+const straight = new URLSearchParams(location.search).has('map');
 
 export const useStore = create<State>((set) => ({
-  phase: visited ? 'map' : 'arrival',
+  phase: straight ? 'map' : 'arrival',
   ready: false,
   hovered: null,
   selected: null,
@@ -33,10 +30,7 @@ export const useStore = create<State>((set) => ({
   journey: false,
   wandered: false,
   set,
-  dismissNarrative: () => {
-    try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ }
-    set({ phase: 'map' });
-  },
+  dismissNarrative: () => set({ phase: 'map' }),
 }));
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

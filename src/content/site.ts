@@ -1,6 +1,7 @@
 export const site = {
   brand: 'Coastal Works',
   series: 'Pacific Pepper Project',
+  when: 'coming 2027',
   collection: 'Collection 01 — Seven locations',
   enter: 'Explore the project ↗',
   continue: 'Explore the coast →',
@@ -18,5 +19,6 @@ export const site = {
     /** Ballard Canyon, where the cuttings were planted. */
     to: [34.632, -120.158] as [number, number],
   },
-  credit: 'Map data: NOAA, USGS, US Census, © OpenStreetMap contributors',
+  /** Closes the sources in every Field Notes. OpenStreetMap's licence asks for its name to stay within reach. */
+  credit: { by: 'Map: NOAA, USGS, US Census, ', osm: '© OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright' },
 };

@@ -8,8 +8,10 @@ import { useStore } from '../state/store';
  * brand visibly becomes the introduction.
  */
 export function Brand() {
-  const { phase, selected, set, dismissNarrative } = useStore();
+  const { phase, ready, selected, set, dismissNarrative } = useStore();
   const open = phase === 'narrative', cta = useRef<HTMLElement>(null), mark = useRef<HTMLButtonElement>(null);
+  // every visit opens on the introduction: the name alone for a moment, then the page it heads
+  useEffect(() => { if (phase !== 'arrival' || !ready) return; const t = setTimeout(() => set({ phase: 'narrative' }), 1500); return () => clearTimeout(t); }, [phase, ready, set]);
   useEffect(() => {
     if (!open) return;
     const back = mark.current, t = setTimeout(() => cta.current?.focus({ preventScroll: true }), 500);
@@ -29,17 +31,16 @@ export function Brand() {
             <span>{site.collection}</span>
             <button onClick={dismissNarrative}>{site.continue}</button>
           </footer>
-          <small>{site.credit}</small>
         </div>
       </section>
       <button
         ref={mark} className="brand" data-ui inert={open}
         onClick={() => set({ phase: 'narrative', selected: null, hovered: null })}
-        aria-label={`${site.brand}, ${site.series}. ${phase === 'arrival' ? 'Explore the project' : 'About the project'}`}
+        aria-label={`${site.brand}, ${site.series}, ${site.when}. ${phase === 'arrival' ? 'Explore the project' : 'About the project'}`}
         tabIndex={selected ? -1 : 0} aria-hidden={!!selected}
       >
         <strong>{site.brand}</strong>
-        <span>{site.series}</span>
+        <span>{site.series} <i>{site.when}</i></span>
         <em>{site.enter}</em>
       </button>
     </>

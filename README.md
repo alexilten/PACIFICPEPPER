@@ -3,7 +3,7 @@
 A living, hand-drawn atlas of the Santa Barbara coast. The map is the website.
 
     npm install
-    npm run dev        # http://localhost:5180   (add ?intro to replay the arrival)
+    npm run dev        # http://localhost:5180   (opens on the introduction; add ?map to skip it)
     npm run build      # static site in dist/
 
 | Where | What |
@@ -23,7 +23,7 @@ A living, hand-drawn atlas of the Santa Barbara coast. The map is the website.
 Map data: NOAA NCEI (seafloor), USGS 3DEP via Terrain Tiles (elevation), © OpenStreetMap contributors, ODbL (coastline), US Census TIGERweb (highways).
 Coast, range positions, skylines and roads follow real data, then are simplified and exaggerated by hand. Not for navigation.
 `archive/v01-relief/` holds the first, more topographic version; `archive/v02a-five-locations/` the five-location one.
-The credit line in the narrative panel is required by the OpenStreetMap licence.
+The map credit at the foot of every Field Notes is required by the OpenStreetMap licence.
 
 The bag and checkout are a preview and cannot take money. The plan is Apple Pay and Bitcoin side by side.
 

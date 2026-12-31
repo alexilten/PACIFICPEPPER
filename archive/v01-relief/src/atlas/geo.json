@@ -1,0 +1,18 @@
+{
+ "west": -121.25,
+ "south": 33.75,
+ "east": -118.65,
+ "north": 35.05,
+ "lat0": 34.4,
+ "kx": 91.85163462833981,
+ "ky": 110.93,
+ "width": 2400,
+ "height": 1456,
+ "widthKm": 238.81425003368298,
+ "heightKm": 144.2089999999997,
+ "heightOffset": 12000,
+ "landScale": 0.25,
+ "seaScale": 0.5,
+ "sdfOffset": 32768,
+ "sdfScale": 0.002
+}

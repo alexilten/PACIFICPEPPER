@@ -1,0 +1,23 @@
+# Builds the site and puts it on GitHub Pages. The half-hourly run refreshes the buoy reading,
+# because NOAA does not let a web page read its feed directly.
+name: Site
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: '12,42 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: site, cancel-in-progress: true }
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.go.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build:pages
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+      - id: go
+        uses: actions/deploy-pages@v5
